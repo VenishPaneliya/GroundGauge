@@ -99,6 +99,8 @@ separate things and are reported separately.
 ## Known risks
 
 - Inference models can report contradictions between unrelated texts.
+- Inference models can fail to connect references, such as "we" in a document and "the shop" in a
+  claim.
 - Rule-based extraction can miss or badly split claims.
 - Splitting context into passages can separate facts that are only meaningful together.
 - Language models can follow instructions hidden in an answer. The prompts discourage this but cannot

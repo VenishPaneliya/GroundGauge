@@ -15,5 +15,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
   with batch support.
 - `NLIVerifier`, the default verifier, which runs a local model (`nli` extra).
 - `OpenAICompatibleProvider` (`openai` extra), `LLMClaimExtractor` and `LLMVerifier`.
+- `groundgauge.validation`, which compares labels with human labels, and `Evaluator.check_claim`.
 
 [Unreleased]: https://github.com/VenishPaneliya/GroundGauge/commits/main

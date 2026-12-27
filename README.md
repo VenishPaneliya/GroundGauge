@@ -27,9 +27,8 @@ those documents. A single score can hide what matters:
 - Links every label to the passages behind it.
 - Runs locally by default, without sending your text to any service.
 - Can use an LLM instead, through any OpenAI-compatible API.
+- Measures how often it agrees with human labels on your own data.
 - Gives no score, with a reason, when a score would be meaningless.
-
-Planned for 0.1.0: a report comparing its labels with human labels.
 
 It does not check claims against the open web. `SUPPORTED` means that the supplied context agrees
 with the claim, not that the claim is true.
@@ -89,6 +88,26 @@ evaluator = Evaluator(LLMVerifier(provider), extractor=LLMClaimExtractor(provide
 ```
 
 An LLM's labels are its judgement, not ground truth.
+
+## Check it on your own data
+
+Label some claims yourself, and see how often the evaluator agrees:
+
+```python
+from groundgauge import Evaluator, Label
+from groundgauge.validation import LabelledClaim, validate
+
+context = "The shop is open from 9 am to 5 pm."
+examples = [
+    LabelledClaim(claim="The shop opens at 9 am.", context=context, label=Label.SUPPORTED),
+    LabelledClaim(claim="The shop closes at 8 pm.", context=context, label=Label.CONTRADICTED),
+    # Add many more: a few examples say very little.
+]
+print(validate(Evaluator(), examples))
+```
+
+The report gives precision, recall, F1, false positive and false negative rates, with 95% confidence
+intervals for the rates.
 
 ## How it is designed
 
