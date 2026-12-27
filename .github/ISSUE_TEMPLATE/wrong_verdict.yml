@@ -1,0 +1,29 @@
+name: Wrong verdict
+description: A claim was extracted or labelled incorrectly.
+labels: [evaluation-quality]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        These reports help measure and improve accuracy. Only share text that may be public:
+        an accepted example may be added to the test data under the project licence.
+  - type: textarea
+    id: input
+    attributes:
+      label: Question, answer and context
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result you got
+      description: Include the serialised result if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Label you expected, and why
+      description: Quote the part of the context that decides it.
+    validations:
+      required: true

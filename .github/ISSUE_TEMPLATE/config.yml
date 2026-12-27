@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or idea
+    url: https://github.com/VenishPaneliya/GroundGauge/discussions
+    about: Ask questions and discuss early ideas here.
+  - name: Security vulnerability
+    url: https://github.com/VenishPaneliya/GroundGauge/security/advisories/new
+    about: Report vulnerabilities privately, not in a public issue.
