@@ -11,5 +11,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - Design document for version 0.1.0.
 - Input and result models, and the metric definitions.
 - Sentence splitting and rule-based claim extraction for English.
+- Overlapping passages, word-based evidence ranking, the claim decision rule, and the `Evaluator`
+  with batch support. A verifier must be supplied for now.
 
 [Unreleased]: https://github.com/VenishPaneliya/GroundGauge/commits/main

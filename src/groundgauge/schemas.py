@@ -6,7 +6,15 @@ All models are immutable and can be serialised with ``model_dump_json()``.
 from enum import StrEnum
 from typing import Any, Self
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    JsonValue,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 
 class Label(StrEnum):
@@ -198,3 +206,69 @@ class EvaluationResult(_Model):
     warnings: tuple[str, ...]
     explanation: str
     metadata: RunMetadata
+
+
+class BatchItem(_Model):
+    """The outcome for one input of a batch: either a result or an error."""
+
+    result: EvaluationResult | None = None
+    error: str | None = None
+
+    @model_validator(mode="after")
+    def _check_consistency(self) -> Self:
+        if (self.result is None) == (self.error is None):
+            raise ValueError("a batch item needs either a result or an error, but not both")
+        return self
+
+
+class BatchResult(_Model):
+    """Results for several inputs, in input order.
+
+    Always report ``scored``, ``undefined`` and ``failed`` together with ``mean_score``: the mean
+    covers only the scored inputs.
+    """
+
+    # The computed counts are part of the JSON, and must be ignored when it is loaded again.
+    model_config = ConfigDict(extra="ignore")
+
+    items: tuple[BatchItem, ...]
+
+    @property
+    def _scores(self) -> list[float]:
+        return [
+            item.result.score
+            for item in self.items
+            if item.result is not None and item.result.score is not None
+        ]
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def scored(self) -> int:
+        """How many inputs received a score."""
+        return len(self._scores)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def undefined(self) -> int:
+        """How many inputs were evaluated but have no score, for example refusals."""
+        return len(self.items) - self.scored - self.failed
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def failed(self) -> int:
+        """How many inputs could not be evaluated."""
+        return sum(item.error is not None for item in self.items)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def mean_score(self) -> float | None:
+        """The mean over scored inputs, giving each input equal weight."""
+        return sum(self._scores) / self.scored if self.scored else None
+
+    def __str__(self) -> str:
+        """Summarise the batch, always including the counts."""
+        mean = "undefined" if self.mean_score is None else f"{self.mean_score:.3f}"
+        return (
+            f"mean score {mean} over {self.scored} of {len(self.items)} inputs "
+            f"({self.undefined} without a score, {self.failed} failed)"
+        )
