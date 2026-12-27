@@ -42,6 +42,21 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest --cov=groundgauge
 
+  nli:
+    name: Local model tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.11"
+      - run: uv sync --locked
+      - name: Install the CPU build of PyTorch
+        run: |
+          uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install "transformers>=4.56"
+      - run: uv run --no-sync pytest tests/integration -rs
+
   build:
     name: Build and install package
     runs-on: ubuntu-latest

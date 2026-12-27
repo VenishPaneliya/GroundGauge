@@ -1,6 +1,7 @@
 # Design
 
-**Status:** the plan for version 0.1.0. Nothing described here is implemented yet.
+**Status:** the plan for version 0.1.0. The pipeline is implemented. LLM support and the measurements
+described below are not.
 
 ## Purpose and limits
 
