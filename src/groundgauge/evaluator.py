@@ -24,6 +24,7 @@ from groundgauge.schemas import (
     RunMetadata,
     Sentence,
     SentenceResult,
+    Span,
     UndefinedReason,
 )
 from groundgauge.text import split_sentences
@@ -144,6 +145,12 @@ class Evaluator:
             except ExtractionError as error:
                 batch.append(BatchItem(error=_describe_error(error)))
         return BatchResult(items=tuple(batch))
+
+    def check_claim(self, claim: str, *, context: str | Sequence[str]) -> ClaimResult:
+        """Check one claim as it is, without extracting claims from it."""
+        item = EvaluationInput.model_validate({"answer": claim, "context": context})
+        whole = Claim(text=claim, span=Span(start=0, end=len(claim)), sentence_index=0)
+        return self._check(whole, self.splitter.split(item.context))
 
     def _check(self, claim: Claim, passages: Sequence[Passage]) -> ClaimResult:
         selected = self.retriever.retrieve(claim, passages)
