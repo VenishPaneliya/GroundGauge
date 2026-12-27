@@ -25,10 +25,11 @@ those documents. A single score can hide what matters:
 - Splits an answer into claims.
 - Labels each claim `SUPPORTED`, `CONTRADICTED` or `INSUFFICIENT_EVIDENCE`.
 - Links every label to the passages behind it.
-- Runs locally. The answer and context are not sent to any service.
+- Runs locally by default, without sending your text to any service.
+- Can use an LLM instead, through any OpenAI-compatible API.
 - Gives no score, with a reason, when a score would be meaningless.
 
-Planned for 0.1.0: optional LLM support, and a report comparing its labels with human labels.
+Planned for 0.1.0: a report comparing its labels with human labels.
 
 It does not check claims against the open web. `SUPPORTED` means that the supplied context agrees
 with the claim, not that the claim is true.
@@ -70,6 +71,24 @@ Contradicted by document 1: "France is a European country. Its capital is Paris.
 ```
 
 `result.model_dump_json()` returns everything, including text positions, scores and settings.
+
+## Using an LLM
+
+Install the `openai` extra instead of `nli`. An LLM can extract claims, verify them, or both. With a
+hosted service, **the answer and context are sent to that service**.
+
+```python
+from groundgauge import Evaluator
+from groundgauge.claims import LLMClaimExtractor
+from groundgauge.providers import OpenAICompatibleProvider
+from groundgauge.verifiers import LLMVerifier
+
+# A local llama.cpp server. For OpenAI, leave out base_url and set OPENAI_API_KEY.
+provider = OpenAICompatibleProvider("local-model", base_url="http://localhost:8080/v1")
+evaluator = Evaluator(LLMVerifier(provider), extractor=LLMClaimExtractor(provider))
+```
+
+An LLM's labels are its judgement, not ground truth.
 
 ## How it is designed
 

@@ -14,5 +14,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - Overlapping passages, word-based evidence ranking, the claim decision rule, and the `Evaluator`
   with batch support.
 - `NLIVerifier`, the default verifier, which runs a local model (`nli` extra).
+- `OpenAICompatibleProvider` (`openai` extra), `LLMClaimExtractor` and `LLMVerifier`.
 
 [Unreleased]: https://github.com/VenishPaneliya/GroundGauge/commits/main

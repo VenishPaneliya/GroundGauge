@@ -1,7 +1,7 @@
 # Design
 
-**Status:** the plan for version 0.1.0. The pipeline is implemented. LLM support and the measurements
-described below are not.
+**Status:** the plan for version 0.1.0. The pipeline is implemented. The measurements described below are
+not.
 
 ## Purpose and limits
 
@@ -101,4 +101,7 @@ separate things and are reported separately.
 - Inference models can report contradictions between unrelated texts.
 - Rule-based extraction can miss or badly split claims.
 - Splitting context into passages can separate facts that are only meaningful together.
+- Language models can follow instructions hidden in an answer. The prompts discourage this but cannot
+  prevent it. If no claims are extracted from an answer that contains statements, the result has no
+  score and a warning.
 - With 20 cases per category, the diagnostic set reveals problems but cannot give precise accuracy.
