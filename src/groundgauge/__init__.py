@@ -5,6 +5,8 @@ from groundgauge.errors import (
     ExtractionError,
     GroundGaugeError,
     MissingDependencyError,
+    ProviderError,
+    ProviderSetupError,
     VerificationError,
 )
 from groundgauge.evaluator import Evaluator
@@ -41,6 +43,8 @@ __all__ = [
     "Label",
     "MissingDependencyError",
     "Passage",
+    "ProviderError",
+    "ProviderSetupError",
     "Span",
     "Thresholds",
     "Verdict",

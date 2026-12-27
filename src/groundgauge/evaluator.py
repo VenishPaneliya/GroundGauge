@@ -22,6 +22,7 @@ from groundgauge.schemas import (
     Label,
     Passage,
     RunMetadata,
+    Sentence,
     SentenceResult,
     UndefinedReason,
 )
@@ -126,7 +127,7 @@ class Evaluator:
                 )
                 for sentence, indices in zip(sentences, by_sentence, strict=True)
             ),
-            warnings=_warnings(results, passages),
+            warnings=_warnings(results, passages, sentences),
             explanation=_explain_response(metrics, reason),
             metadata=self._metadata(),
         )
@@ -249,8 +250,15 @@ def _explain_response(metrics: ConsistencyMetrics, reason: UndefinedReason | Non
     return text
 
 
-def _warnings(results: Sequence[ClaimResult], passages: Sequence[Passage]) -> tuple[str, ...]:
+def _warnings(
+    results: Sequence[ClaimResult], passages: Sequence[Passage], sentences: Sequence[Sentence]
+) -> tuple[str, ...]:
     warnings = []
+    if not results and RuleBasedClaimExtractor().extract(sentences):
+        # A language model can miss claims, or follow an instruction hidden in the answer.
+        warnings.append(
+            "The extractor found no claims, but the answer seems to contain statements."
+        )
     if results and not passages:
         warnings.append("The context is empty, so no claim can be supported.")
     if failed := sum(result.label is None for result in results):

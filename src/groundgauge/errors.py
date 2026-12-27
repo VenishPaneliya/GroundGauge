@@ -15,3 +15,15 @@ class VerificationError(GroundGaugeError):
 
 class MissingDependencyError(GroundGaugeError, ImportError):
     """An optional dependency is not installed."""
+
+
+class ProviderError(GroundGaugeError):
+    """A request to a language model failed, or its reply was unusable."""
+
+
+class ProviderSetupError(GroundGaugeError):
+    """A language model service cannot be used until its settings are fixed.
+
+    This is not a ``ProviderError``, so it stops an evaluation instead of marking every claim as
+    failed.
+    """
