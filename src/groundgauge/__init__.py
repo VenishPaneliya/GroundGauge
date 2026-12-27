@@ -1,7 +1,12 @@
 """Claim-level factual consistency evaluation for AI-generated answers."""
 
 from groundgauge.decision import Thresholds
-from groundgauge.errors import ExtractionError, GroundGaugeError, VerificationError
+from groundgauge.errors import (
+    ExtractionError,
+    GroundGaugeError,
+    MissingDependencyError,
+    VerificationError,
+)
 from groundgauge.evaluator import Evaluator
 from groundgauge.schemas import (
     BatchItem,
@@ -34,6 +39,7 @@ __all__ = [
     "ExtractionError",
     "GroundGaugeError",
     "Label",
+    "MissingDependencyError",
     "Passage",
     "Span",
     "Thresholds",

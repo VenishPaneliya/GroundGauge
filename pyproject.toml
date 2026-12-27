@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Venish Paneliya" }]
 keywords = ["evaluation", "factual-consistency", "hallucination-detection", "llm", "nli", "rag"]
 classifiers = [
-    "Development Status :: 1 - Planning",
+    "Development Status :: 2 - Pre-Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Programming Language :: Python :: 3",
@@ -26,6 +26,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = ["pydantic>=2.9"]
+
+[project.optional-dependencies]
+nli = ["torch>=2.4", "transformers>=4.56"]
 
 [project.urls]
 Repository = "https://github.com/VenishPaneliya/GroundGauge"
@@ -62,6 +65,7 @@ select = ["B", "C4", "D", "E", "F", "I", "N", "PT", "RUF", "SIM", "UP", "W"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
+"examples/**" = ["D"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -70,4 +74,9 @@ convention = "google"
 plugins = ["pydantic.mypy"]
 python_version = "3.11"
 strict = true
-files = ["src", "tests"]
+files = ["src", "tests", "examples"]
+
+[[tool.mypy.overrides]]
+module = ["torch.*", "transformers.*", "tokenizers.*"]
+ignore_missing_imports = true
+follow_imports = "skip"

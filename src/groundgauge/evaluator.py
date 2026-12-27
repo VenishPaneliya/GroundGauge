@@ -7,7 +7,7 @@ from pydantic import JsonValue
 
 from groundgauge.claims import ClaimExtractor, RuleBasedClaimExtractor
 from groundgauge.decision import Thresholds, decide
-from groundgauge.errors import GroundGaugeError, VerificationError
+from groundgauge.errors import ExtractionError, GroundGaugeError, VerificationError
 from groundgauge.evidence import EvidenceRetriever, LexicalRetriever, SentenceWindowSplitter
 from groundgauge.metrics import compute_metrics, response_verdict, undefined_reason, worst_label
 from groundgauge.schemas import (
@@ -26,7 +26,7 @@ from groundgauge.schemas import (
     UndefinedReason,
 )
 from groundgauge.text import split_sentences
-from groundgauge.verifiers import Verifier
+from groundgauge.verifiers import NLIVerifier, Verifier
 
 _QUOTE_LENGTH = 200
 
@@ -35,16 +35,20 @@ class Evaluator:
     """Checks answers against context, claim by claim.
 
     Args:
-        verifier: Scores each claim against passages.
+        verifier: Scores each claim against passages. The default is a local model, which needs
+            the ``nli`` extra: ``pip install "groundgauge[nli]"``.
         extractor: Finds the claims in an answer. The default is rule-based.
         splitter: Splits the context into passages.
         retriever: Chooses which passages each claim is checked against.
         thresholds: The lowest scores that count as evidence.
+
+    Raises:
+        MissingDependencyError: If no verifier is given and the ``nli`` extra is not installed.
     """
 
     def __init__(
         self,
-        verifier: Verifier,
+        verifier: Verifier | None = None,
         *,
         extractor: ClaimExtractor | None = None,
         splitter: SentenceWindowSplitter | None = None,
@@ -52,7 +56,7 @@ class Evaluator:
         thresholds: Thresholds | None = None,
     ) -> None:
         """Create an evaluator."""
-        self.verifier = verifier
+        self.verifier = verifier or NLIVerifier()
         self.extractor = extractor or RuleBasedClaimExtractor()
         self.splitter = splitter or SentenceWindowSplitter()
         self.retriever = retriever or LexicalRetriever()
@@ -136,7 +140,7 @@ class Evaluator:
         for item in items:
             try:
                 batch.append(BatchItem(result=self.evaluate_input(item)))
-            except GroundGaugeError as error:
+            except ExtractionError as error:
                 batch.append(BatchItem(error=_describe_error(error)))
         return BatchResult(items=tuple(batch))
 
@@ -214,18 +218,18 @@ def _explain_claim(
         return f"No evidence for or against this claim was found in the {checked} {noun} checked."
     if label is Label.SUPPORTED:
         text, others, other_side = (
-            f"Supported by {_quote(supporting[0])}.",
+            f"Supported by {_quote(supporting[0])}",
             contradicting,
             "against",
         )
     else:
         text, others, other_side = (
-            f"Contradicted by {_quote(contradicting[0])}.",
+            f"Contradicted by {_quote(contradicting[0])}",
             supporting,
             "for",
         )
     if others:
-        text += f" There is also evidence {other_side} the claim in {_quote(others[0])}."
+        text += f" There is also evidence {other_side} the claim in {_quote(others[0])}"
     return text
 
 

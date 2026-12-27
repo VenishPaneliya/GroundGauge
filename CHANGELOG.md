@@ -12,6 +12,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 - Input and result models, and the metric definitions.
 - Sentence splitting and rule-based claim extraction for English.
 - Overlapping passages, word-based evidence ranking, the claim decision rule, and the `Evaluator`
-  with batch support. A verifier must be supplied for now.
+  with batch support.
+- `NLIVerifier`, the default verifier, which runs a local model (`nli` extra).
 
 [Unreleased]: https://github.com/VenishPaneliya/GroundGauge/commits/main

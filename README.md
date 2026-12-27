@@ -6,8 +6,8 @@
 A Python library, in early development, for checking whether an AI-generated answer is supported by
 the context it was given, one claim at a time.
 
-> **Status: planning.** The repository contains the package skeleton and the design. No evaluation
-> features work yet, and nothing has been published to PyPI.
+> **Status: pre-alpha.** The main pipeline works, but its accuracy has not been measured yet, so do
+> not rely on its labels. The API may change. Nothing has been published to PyPI.
 
 ## The problem
 
@@ -20,23 +20,31 @@ those documents. A single score can hide what matters:
   averages.
 - **Checkers make mistakes.** Users need to know how often, preferably on their own data.
 
-## What it will do
+## What it does
 
-The first release, 0.1.0, is planned to:
+- Splits an answer into claims.
+- Labels each claim `SUPPORTED`, `CONTRADICTED` or `INSUFFICIENT_EVIDENCE`.
+- Links every label to the passages behind it.
+- Runs locally. The answer and context are not sent to any service.
+- Gives no score, with a reason, when a score would be meaningless.
 
-- split an answer into claims;
-- label each claim `SUPPORTED`, `CONTRADICTED` or `INSUFFICIENT_EVIDENCE`;
-- link every label to the passages behind it;
-- run locally by default, with optional support for OpenAI-compatible LLM endpoints;
-- return no score, with a reason, when a score would be meaningless;
-- compare its labels with human labels and report its error rates.
+Planned for 0.1.0: optional LLM support, and a report comparing its labels with human labels.
 
-It will not check claims against the open web. `SUPPORTED` will mean that the supplied context
-agrees with the claim, not that the claim is true.
+It does not check claims against the open web. `SUPPORTED` means that the supplied context agrees
+with the claim, not that the claim is true.
 
-## Planned API
+## Installation
 
-This does **not** work yet, and may change:
+Python 3.11 or later is required. Until the first release, install from GitHub:
+
+```bash
+pip install "groundgauge[nli] @ git+https://github.com/VenishPaneliya/GroundGauge.git"
+```
+
+The `nli` extra adds PyTorch and Transformers for the local model, which is about 0.9 GB and is
+downloaded on first use. A GPU is optional but much faster.
+
+## Quick start
 
 ```python
 from groundgauge import Evaluator
@@ -49,9 +57,19 @@ result = evaluator.evaluate(
 )
 
 print(result.score)
-print(result.claims)
-print(result.explanation)
+print(result.claims[0].label)
+print(result.claims[0].explanation)
 ```
+
+Output:
+
+```text
+0.0
+CONTRADICTED
+Contradicted by document 1: "France is a European country. Its capital is Paris."
+```
+
+`result.model_dump_json()` returns everything, including text positions, scores and settings.
 
 ## How it is designed
 
@@ -83,6 +101,8 @@ cd GroundGauge
 uv sync
 uv run pytest
 ```
+
+Add `--extra nli` to `uv sync` to work with the local model.
 
 ## Contributing
 

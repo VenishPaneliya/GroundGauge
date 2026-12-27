@@ -11,3 +11,7 @@ class ExtractionError(GroundGaugeError):
 
 class VerificationError(GroundGaugeError):
     """A claim could not be checked against its passages."""
+
+
+class MissingDependencyError(GroundGaugeError, ImportError):
+    """An optional dependency is not installed."""
