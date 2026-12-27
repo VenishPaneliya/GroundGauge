@@ -9,5 +9,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The 
 
 - Package skeleton, continuous integration and contributor documentation.
 - Design document for version 0.1.0.
+- Input and result models, and the metric definitions.
 
 [Unreleased]: https://github.com/VenishPaneliya/GroundGauge/commits/main
